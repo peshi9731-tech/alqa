@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Alqa — Управление залом</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Geologica:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent:#d4a843;--accent2:#b8922a;--accent-dim:rgba(212,168,67,0.13);
+  --bg:#0c0a06;--bg2:#13110a;--bg3:#1a1710;--surface:#211e14;--surface2:#28241a;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#ede8d8;--text2:#9a9070;--text3:#5a5238;
+  --gold:#d4a843;--gold2:#f0c85a;--coral:#e8725a;--r:12px;--rsm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Geologica',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,rgba(212,168,67,0.09) 0%,transparent 60%),var(--bg);}
+.login-box{width:340px;padding:40px 36px;background:var(--bg2);border:1px solid var(--border2);border-radius:20px;text-align:center;}
+.hall-badge{display:inline-block;padding:5px 16px;border-radius:20px;background:var(--accent-dim);border:1px solid rgba(212,168,67,0.3);font-size:11px;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;}
+.login-title{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:700;color:var(--gold2);margin-bottom:4px;letter-spacing:-1px;}
+.login-sub{font-size:12px;color:var(--text3);margin-bottom:28px;}
+.inp{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);padding:12px 16px;color:var(--text);font-family:'Geologica',sans-serif;font-size:14px;margin-bottom:12px;transition:border-color 0.2s;}
+.inp:focus{outline:none;border-color:var(--accent);}
+.login-btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:var(--rsm);color:#0c0a06;font-family:'Geologica',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.2s;}
+.login-btn:hover{background:var(--accent2);}
+.login-err{color:var(--coral);font-size:12px;margin-top:10px;display:none;}
+#app{display:none;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;color:var(--gold2);letter-spacing:-0.5px;}
+.topbar-sub{font-size:10px;color:var(--text3);margin-top:1px;}
+.topbar-r{display:flex;align-items:center;gap:8px;}
+.topbar-user{font-size:12px;color:var(--text2);}
+.out-btn{background:var(--surface);border:1px solid var(--border2);color:var(--text3);padding:5px 12px;border-radius:var(--rsm);font-size:12px;cursor:pointer;font-family:'Geologica',sans-serif;}
+.page{display:none;padding:18px 16px 90px;}
+.page.active{display:block;}
+.pg-title{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:600;letter-spacing:-0.5px;margin-bottom:3px;}
+.pg-sub{font-size:12px;color:var(--text3);margin-bottom:18px;}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sa::before{background:linear-gradient(90deg,var(--gold2),transparent);}
+.sb::before{background:linear-gradient(90deg,#3ecfb2,transparent);}
+.sc2::before{background:linear-gradient(90deg,var(--coral),transparent);}
+.sd::before{background:linear-gradient(90deg,#9b7fe8,transparent);}
+.slbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;}
+.sval{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;}
+.va{color:var(--gold2)}.vb{color:#3ecfb2}.vc{color:var(--coral)}.vd{color:#9b7fe8}
+.snote{font-size:10px;color:var(--text3);margin-top:3px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;margin-bottom:13px;}
+.sec-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:11px;font-weight:500;}
+.bi{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:13px;margin-bottom:9px;cursor:pointer;border-left:3px solid var(--accent);}
+.bi.pending{border-left-color:#e8c95a;}
+.bi.cancelled{border-left-color:var(--coral);opacity:0.6;}
+.bi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.bi-name{font-size:13px;font-weight:500;}
+.bi-meta{font-size:11px;color:var(--text3);display:flex;gap:8px;flex-wrap:wrap;}
+.bi-amt{font-family:'Unbounded',sans-serif;font-size:12px;color:var(--gold2);}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500;}
+.bg-g{background:rgba(62,207,178,0.15);color:#3ecfb2;}
+.bg-y{background:rgba(212,168,67,0.15);color:var(--gold2);}
+.bg-r{background:rgba(232,114,90,0.15);color:var(--coral);}
+.bg-gr{background:var(--surface2);color:var(--text2);}
+.fg{margin-bottom:13px;}
+.fl{font-size:11px;color:var(--text2);margin-bottom:5px;display:block;font-weight:500;}
+.fc{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);padding:10px 13px;color:var(--text);font-family:'Geologica',sans-serif;font-size:14px;transition:border-color 0.2s;}
+.fc:focus{outline:none;border-color:var(--accent);}
+textarea.fc{resize:vertical;min-height:65px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:var(--rsm);font-family:'Geologica',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.18s;}
+.btn-p{background:var(--accent);color:#0c0a06;width:100%;justify-content:center;padding:13px;}
+.btn-p:hover{background:var(--accent2);}
+.btn-g{background:var(--surface);color:var(--text2);border:1px solid var(--border2);}
+.btn-d{background:rgba(232,114,90,0.12);color:var(--coral);border:1px solid rgba(232,114,90,0.25);width:100%;justify-content:center;}
+.btn-fw{width:100%;justify-content:center;}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:200;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.mo.open{display:flex;}
+.mbox{background:var(--bg2);border:1px solid var(--border2);border-top-left-radius:20px;border-top-right-radius:20px;padding:22px 18px 34px;width:100%;max-height:93vh;overflow-y:auto;}
+.mhandle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 18px;}
+.mtitle{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:600;margin-bottom:16px;}
+.mact{display:flex;gap:9px;margin-top:14px;flex-direction:column;}
+.cr{background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.2);border-radius:var(--r);padding:16px;text-align:center;margin-bottom:14px;}
+.ctotal{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700;color:var(--gold2);}
+.crow{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid rgba(212,168,67,0.08);}
+.crow:last-child{border:none;color:var(--gold2);font-weight:500;}
+.ni{display:flex;gap:11px;padding:12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);margin-bottom:9px;cursor:pointer;}
+.ni.unread{border-left:2px solid var(--gold2);}
+.nicon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;padding:8px 0 14px;z-index:100;}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--text3);cursor:pointer;transition:color 0.15s;padding:4px 0;}
+.bni.active{color:var(--accent);}
+.bni-ico{font-size:19px;}
+.tw{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);z-index:999;width:88%;max-width:320px;}
+.toast{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rsm);padding:11px 15px;font-size:13px;color:var(--text);margin-top:7px;text-align:center;animation:fu 0.3s ease;border-left:3px solid var(--accent);}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chart-bar{display:flex;align-items:flex-end;gap:5px;height:90px;}
+.bc{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.bf{width:100%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--gold2),var(--accent));min-height:4px;}
+.bl{font-size:9px;color:var(--text3);}
+.bv{font-size:9px;color:var(--text2);}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <div class="login-box">
+    <div class="hall-badge">Банкетный зал</div>
+    <div class="login-title">Alqa</div>
+    <div class="login-sub">Вход для администратора</div>
+    <input class="inp" id="lu" type="text" placeholder="Логин" autocomplete="off">
+    <input class="inp" id="lp" type="password" placeholder="Пароль" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Войти →</button>
+    <div class="login-err" id="lerr">Неверный логин или пароль</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div><div class="topbar-logo">Alqa</div><div class="topbar-sub">Банкетный зал</div></div>
+    <div class="topbar-r">
+      <span class="topbar-user" id="tuser"></span>
+      <button class="out-btn" onclick="doLogout()">Выйти</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="p-dash">
+    <div style="margin-bottom:18px"><div class="pg-title">Дашборд</div><div class="pg-sub" id="ddate"></div></div>
+    <div class="stats">
+      <div class="sc sa"><div class="slbl">Всего броней</div><div class="sval va" id="s1">0</div><div class="snote">Текущий месяц</div></div>
+      <div class="sc sb"><div class="slbl">Выручка</div><div class="sval vb" id="s2">₸0</div><div class="snote">Текущий месяц</div></div>
+      <div class="sc sc2"><div class="slbl">Ожидают</div><div class="sval vc" id="s3">0</div><div class="snote">Нужно подтвердить</div></div>
+      <div class="sc sd"><div class="slbl">Средний чек</div><div class="sval vd" id="s4">₸0</div><div class="snote">За мероприятие</div></div>
+    </div>
+    <div class="card"><div class="sec-lbl">Ближайшие брони</div><div id="d-up"></div></div>
+    <div class="card"><div class="sec-lbl">Выручка по неделям</div><div class="chart-bar" id="d-chart"></div></div>
+    <button class="btn btn-p" onclick="openM('m-new')" style="margin-top:4px">＋ Новая бронь</button>
+  </div>
+
+  <!-- BRONI -->
+  <div class="page" id="p-book">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div><div class="pg-title">Брони</div></div>
+      <button class="btn btn-g" style="padding:7px 13px;font-size:12px" onclick="openM('m-new')">＋ Добавить</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:13px;overflow-x:auto;padding-bottom:2px">
+      <button class="btn btn-g" style="padding:5px 13px;font-size:11px;white-space:nowrap;border-color:var(--accent);color:var(--accent)" id="fb-all" onclick="fStatus('all',this)">Все</button>
+      <button class="btn btn-g" id="fb-confirmed" style="padding:5px 13px;font-size:11px;white-space:nowrap" onclick="fStatus('confirmed',this)">✅ Подтверждённые</button>
+      <button class="btn btn-g" id="fb-pending" style="padding:5px 13px;font-size:11px;white-space:nowrap" onclick="fStatus('pending',this)">⏳ Ожидают</button>
+      <button class="btn btn-g" id="fb-cancelled" style="padding:5px 13px;font-size:11px;white-space:nowrap" onclick="fStatus('cancelled',this)">❌ Отменены</button>
+    </div>
+    <div id="blist"></div>
+  </div>
+
+  <!-- CALC -->
+  <div class="page" id="p-calc">
+    <div class="pg-title">Калькулятор</div>
+    <div class="pg-sub">Расчёт стоимости банкета</div>
+    <div class="cr"><div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Итого</div><div class="ctotal" id="ctotal">₸0</div><div id="cbreak" style="margin-top:12px;text-align:left"></div></div>
+    <div class="card">
+      <div class="fg"><label class="fl">Количество гостей</label><input type="number" class="fc" id="cg" value="60" min="1" oninput="calcU()"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Часов аренды</label><input type="number" class="fc" id="ch" value="5" min="1" max="24" oninput="calcU()"></div>
+        <div class="fg"><label class="fl">Меню</label>
+          <select class="fc" id="cm" onchange="calcU()">
+            <option value="6000">Стандарт — ₸6,000/чел</option>
+            <option value="9000">Премиум — ₸9,000/чел</option>
+            <option value="13000">VIP — ₸13,000/чел</option>
+          </select>
+        </div>
+      </div>
+      <div class="sec-lbl" style="margin-top:4px">Дополнительные услуги</div>
+      <div id="csvc"></div>
+    </div>
+    <button class="btn btn-p" onclick="calcToBook()">Создать бронь с этой суммой</button>
+  </div>
+
+  <!-- CLIENTS -->
+  <div class="page" id="p-cli">
+    <div class="pg-title">Клиенты</div>
+    <div class="pg-sub">База Alqa</div>
+    <input type="text" class="fc" placeholder="🔍  Поиск по имени или телефону..." oninput="searchC(this.value)" style="margin-bottom:13px">
+    <div id="clist"></div>
+  </div>
+
+  <!-- NOTIF -->
+  <div class="page" id="p-notif">
+    <div class="pg-title">Уведомления</div>
+    <div class="pg-sub">Заявки и напоминания</div>
+    <div id="nlist"></div>
+  </div>
+
+  <div class="bnav">
+    <div class="bni active" onclick="showP('dash',this)"><div class="bni-ico">📊</div><div>Главная</div></div>
+    <div class="bni" onclick="showP('book',this)"><div class="bni-ico">📅</div><div>Брони</div></div>
+    <div class="bni" onclick="showP('calc',this)"><div class="bni-ico">🧮</div><div>Расчёт</div></div>
+    <div class="bni" onclick="showP('cli',this)"><div class="bni-ico">👥</div><div>Клиенты</div></div>
+    <div class="bni" onclick="showP('notif',this)"><div class="bni-ico">🔔</div><div>Уведомл.</div></div>
+  </div>
+</div>
+
+<!-- Modal: New -->
+<div class="mo" id="m-new">
+  <div class="mbox">
+    <div class="mhandle"></div>
+    <div class="mtitle">Новая бронь — Alqa</div>
+    <div class="fg"><label class="fl">Имя клиента</label><input type="text" class="fc" id="nb-name" placeholder="ФИО клиента"></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Телефон</label><input type="text" class="fc" id="nb-phone" placeholder="+7 ..."></div>
+      <div class="fg"><label class="fl">Гостей</label><input type="number" class="fc" id="nb-guests" value="60" min="1"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Дата</label><input type="date" class="fc" id="nb-date"></div>
+      <div class="fg"><label class="fl">Время</label><input type="time" class="fc" id="nb-time" value="17:00"></div>
+    </div>
+    <div class="fg"><label class="fl">Тип мероприятия</label>
+      <select class="fc" id="nb-type">
+        <option>Свадьба</option><option>День рождения</option><option>Юбилей</option><option>Корпоратив</option><option>Другое</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Источник заявки</label>
+      <select class="fc" id="nb-src">
+        <option>Телефон</option><option>WhatsApp</option><option>Instagram</option><option>Telegram</option><option>Сайт</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Примечание</label><textarea class="fc" id="nb-note" placeholder="Пожелания клиента..."></textarea></div>
+    <div class="mact">
+      <button class="btn btn-p" onclick="submitB()">💾 Сохранить бронь</button>
+      <button class="btn btn-g btn-fw" onclick="closeM('m-new')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detail -->
+<div class="mo" id="m-det">
+  <div class="mbox">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="det-title"></div>
+    <div id="det-body"></div>
+    <div class="mact">
+      <button class="btn btn-p" onclick="confirmB()">✅ Подтвердить</button>
+      <button class="btn btn-d" onclick="cancelB()">❌ Отменить бронь</button>
+      <button class="btn btn-g btn-fw" onclick="closeM('m-det')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="tw" id="tw"></div>
+
+<script>
+const HALL='alqa';
+const RATE=150000;
+const CREDS={admin:'alqa2025',manager:'alqapass'};
+const svcs=[
+  {id:'deco',name:'Украшение зала',price:100000,unit:'fixed',checked:false},
+  {id:'menu',name:'Банкетное меню',price:6000,unit:'per_person',checked:true},
+  {id:'music',name:'DJ / музыка',price:120000,unit:'fixed',checked:false},
+  {id:'photo',name:'Фотограф',price:90000,unit:'fixed',checked:false},
+  {id:'host',name:'Ведущий',price:70000,unit:'fixed',checked:false},
+  {id:'cake',name:'Торт',price:30000,unit:'fixed',checked:false},
+];
+function sv(k,v){try{localStorage.setItem(HALL+'_'+k,JSON.stringify(v));}catch(e){}}
+function ld(k,d){try{const v=localStorage.getItem(HALL+'_'+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+let bookings=ld('bookings',[
+  {id:1,name:'Ахметова Гульнара',phone:'+7 701 555 12 34',guests:80,date:'2025-06-07',time:'17:00',type:'Свадьба',src:'Instagram',note:'Казахские блюда',status:'confirmed',amount:1200000},
+  {id:2,name:'Нурланов Дамир',phone:'+7 702 333 44 55',guests:60,date:'2025-06-14',time:'18:00',type:'Юбилей',src:'WhatsApp',note:'',status:'pending',amount:900000},
+  {id:3,name:'Серикова Айна',phone:'+7 777 100 20 30',guests:100,date:'2025-06-21',time:'16:00',type:'Корпоратив',src:'Телефон',note:'Нужен проектор',status:'pending',amount:1400000},
+]);
+let clients=ld('clients',[
+  {id:1,name:'Ахметова Гульнара',phone:'+7 701 555 12 34',visits:2,total:2400000},
+  {id:2,name:'Нурланов Дамир',phone:'+7 702 333 44 55',visits:1,total:900000},
+]);
+let nid=ld('nid',4);
+let aid=null;
+
+function doLogin(){
+  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  if(CREDS[u]&&CREDS[u]===p){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('tuser').textContent=u;
+    sv('sess',{u,ts:Date.now()});
+    init();
+  }else{
+    const e=document.getElementById('lerr');e.style.display='block';
+    setTimeout(()=>e.style.display='none',2500);
+  }
+}
+function doLogout(){sv('sess',null);document.getElementById('app').style.display='none';document.getElementById('login-screen').style.display='flex';document.getElementById('lp').value='';}
+window.addEventListener('DOMContentLoaded',()=>{
+  const s=ld('sess',null);
+  if(s&&s.u&&(Date.now()-s.ts)<28800000){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('tuser').textContent=s.u;
+    init();
+  }
+  const nd=document.getElementById('nb-date');
+  if(nd)nd.value=new Date().toISOString().split('T')[0];
+});
+function init(){renderDash();renderBookings(bookings);renderSvcs();calcU();renderClients(clients);renderNotifs();document.getElementById('ddate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});}
+function showP(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));document.getElementById('p-'+id).classList.add('active');if(el)el.classList.add('active');window.scrollTo(0,0);}
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('mo'))e.target.classList.remove('open');});
+function toast(msg){const w=document.getElementById('tw');const t=document.createElement('div');t.className='toast';t.textContent=msg;w.appendChild(t);setTimeout(()=>t.remove(),3000);}
+function fd(d){return new Date(d).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function fm(n){return '₸'+Number(n).toLocaleString('ru-RU');}
+function sb(s){return{confirmed:'<span class="badge bg-g">Подтверждено</span>',pending:'<span class="badge bg-y">Ожидает</span>',cancelled:'<span class="badge bg-r">Отменено</span>'}[s]||s;}
+
+function renderDash(){
+  const c=bookings.filter(b=>b.status!=='cancelled');
+  const p=bookings.filter(b=>b.status==='pending');
+  const r=c.reduce((a,b)=>a+b.amount,0);
+  document.getElementById('s1').textContent=c.length;
+  document.getElementById('s2').textContent=r>=1000000?(r/1000000).toFixed(1)+'М ₸':Math.round(r/1000)+'К ₸';
+  document.getElementById('s3').textContent=p.length;
+  document.getElementById('s4').textContent=c.length?Math.round(r/c.length/1000)+'К ₸':'—';
+  const up=bookings.filter(b=>b.status!=='cancelled').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  document.getElementById('d-up').innerHTML=up.length?up.map(b=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="width:3px;height:32px;background:${b.status==='confirmed'?'var(--accent)':'#e8c95a'};border-radius:2px;flex-shrink:0"></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${b.name}</div><div style="font-size:11px;color:var(--text3)">${fd(b.date)} · ${b.time} · ${b.guests} гостей</div></div>
+      ${sb(b.status)}
+    </div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Нет броней</div>';
+  const vals=[520,780,640,910];const mx=Math.max(...vals);
+  document.getElementById('d-chart').innerHTML=['Нед 1','Нед 2','Нед 3','Нед 4'].map((w,i)=>`<div class="bc"><div class="bv">${vals[i]}К</div><div class="bf" style="height:${(vals[i]/mx)*75}px"></div><div class="bl">${w}</div></div>`).join('');
+}
+
+function renderBookings(data){
+  document.getElementById('blist').innerHTML=data.length?data.map(b=>`
+    <div class="bi ${b.status}" onclick="openDet(${b.id})">
+      <div class="bi-top"><div class="bi-name">${b.name}</div>${sb(b.status)}</div>
+      <div class="bi-meta"><span>📅 ${fd(b.date)} ${b.time}</span><span>👥 ${b.guests} гостей</span><span>🎉 ${b.type}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px"><span style="font-size:11px;color:var(--text3)">${b.src}</span><span class="bi-amt">${fm(b.amount)}</span></div>
+    </div>`).join(''):'<div style="color:var(--text3);font-size:13px;padding:20px 0;text-align:center">Нет броней</div>';
+}
+function fStatus(s,el){
+  document.querySelectorAll('#p-book button').forEach(b=>{b.style.borderColor='var(--border2)';b.style.color='var(--text2)';});
+  el.style.borderColor='var(--accent)';el.style.color='var(--accent)';
+  renderBookings(s==='all'?bookings:bookings.filter(b=>b.status===s));
+}
+function openDet(id){
+  const b=bookings.find(x=>x.id===id);if(!b)return;aid=id;
+  document.getElementById('det-title').textContent=`#${b.id} — ${b.name}`;
+  document.getElementById('det-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Телефон</div><div style="color:var(--accent);font-size:13px">${b.phone}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Гостей</div><div style="font-size:13px">${b.guests}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Дата</div><div style="font-size:13px">${fd(b.date)} ${b.time}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Тип</div><div style="font-size:13px">${b.type}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Источник</div><div><span class="badge bg-gr">${b.src}</span></div></div>
+      <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Статус</div><div>${sb(b.status)}</div></div>
+    </div>
+    ${b.note?`<div style="background:var(--bg3);border-radius:var(--rsm);padding:9px;font-size:12px;color:var(--text2);margin-bottom:12px">💬 ${b.note}</div>`:''}
+    <div style="background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.2);border-radius:var(--rsm);padding:11px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:11px;color:var(--text2)">Сумма</span>
+      <span style="font-family:'Unbounded',sans-serif;font-size:17px;color:var(--gold2)">${fm(b.amount)}</span>
+    </div>`;
+  openM('m-det');
+}
+function confirmB(){const b=bookings.find(x=>x.id===aid);if(b)b.status='confirmed';sv('bookings',bookings);closeM('m-det');renderBookings(bookings);renderDash();toast('✅ Бронь подтверждена!');}
+function cancelB(){const b=bookings.find(x=>x.id===aid);if(b)b.status='cancelled';sv('bookings',bookings);closeM('m-det');renderBookings(bookings);renderDash();toast('Бронь отменена');}
+
+function submitB(){
+  const name=document.getElementById('nb-name').value.trim();
+  const phone=document.getElementById('nb-phone').value.trim();
+  if(!name||!phone){toast('⚠️ Заполните имя и телефон');return;}
+  const g=parseInt(document.getElementById('nb-guests').value)||60;
+  const b={id:nid++,name,phone,guests:g,
+    date:document.getElementById('nb-date').value||new Date().toISOString().split('T')[0],
+    time:document.getElementById('nb-time').value,
+    type:document.getElementById('nb-type').value,
+    src:document.getElementById('nb-src').value,
+    note:document.getElementById('nb-note').value,
+    status:'pending',amount:RATE*5+g*7000};
+  bookings.unshift(b);
+  let cl=clients.find(c=>c.phone===phone);
+  if(!cl)clients.push({id:clients.length+1,name,phone,visits:1,total:b.amount});
+  else{cl.visits++;cl.total+=b.amount;}
+  sv('bookings',bookings);sv('clients',clients);sv('nid',nid);
+  closeM('m-new');renderBookings(bookings);renderDash();renderClients(clients);
+  ['nb-name','nb-phone','nb-note'].forEach(id=>document.getElementById(id).value='');
+  toast('🎉 Бронь добавлена!');
+}
+
+function renderSvcs(){
+  document.getElementById('csvc').innerHTML=svcs.map((s,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <label style="display:flex;align-items:center;gap:9px;cursor:pointer;flex:1">
+        <input type="checkbox" ${s.checked?'checked':''} onchange="svcs[${i}].checked=this.checked;calcU()" style="accent-color:var(--accent);width:15px;height:15px">
+        <span style="font-size:13px">${s.name}</span>
+      </label>
+      <span style="font-size:11px;color:var(--text3)">${s.unit==='per_person'?fm(s.price)+'/чел':fm(s.price)}</span>
+    </div>`).join('');
+}
+function calcU(){
+  const g=parseInt(document.getElementById('cg')?.value)||60;
+  const h=parseInt(document.getElementById('ch')?.value)||5;
+  const m=parseInt(document.getElementById('cm')?.value)||6000;
+  let total=RATE*h,rows=[`<div class="crow"><span>Аренда (${h}ч)</span><span>${fm(RATE*h)}</span></div>`];
+  svcs.forEach(s=>{
+    if(!s.checked)return;
+    const cost=s.id==='menu'?m*g:(s.unit==='per_person'?s.price*g:s.price);
+    total+=cost;rows.push(`<div class="crow"><span>${s.name}</span><span>${fm(cost)}</span></div>`);
+  });
+  rows.push(`<div class="crow" style="padding-top:7px;border-top:1px solid rgba(212,168,67,0.15)"><span><b>ИТОГО</b></span><span>${fm(total)}</span></div>`);
+  document.getElementById('ctotal').textContent=fm(total);
+  document.getElementById('cbreak').innerHTML=rows.join('');
+}
+function calcToBook(){openM('m-new');toast('Заполните данные клиента');}
+
+function renderClients(data){
+  document.getElementById('clist').innerHTML=data.length?data.map(c=>`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:13px;margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <div style="font-size:13px;font-weight:500">${c.name}</div>
+        <span class="badge bg-g">${c.visits}x</span>
+      </div>
+      <div style="font-size:12px;color:var(--accent);margin-bottom:4px">${c.phone}</div>
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:11px;color:var(--text3)">Всего оплачено</span>
+        <span style="font-size:12px;color:var(--gold2);font-weight:500">${fm(c.total)}</span>
+      </div>
+    </div>`).join(''):'<div style="color:var(--text3);font-size:13px;padding:20px 0;text-align:center">Нет клиентов</div>';
+}
+function searchC(q){renderClients(q?clients.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.phone.includes(q)):clients);}
+
+function renderNotifs(){
+  const p=bookings.filter(b=>b.status==='pending');
+  const ns=[
+    ...p.map(b=>({icon:'📅',bg:'rgba(212,168,67,0.12)',title:`Ожидает: ${b.name}`,desc:`${fd(b.date)} · ${b.guests} гостей · ${b.type}`,unread:true})),
+    {icon:'💬',bg:'var(--accent-dim)',title:'WhatsApp: Ахметова Гульнара',desc:'"Можно добавить 10 гостей?"',unread:true},
+    {icon:'⏰',bg:'rgba(62,207,178,0.1)',title:'Напоминание: через 3 дня Нурланов',desc:'14 июня · 18:00 · Юбилей',unread:false},
+  ];
+  document.getElementById('nlist').innerHTML=ns.map(n=>`
+    <div class="ni ${n.unread?'unread':''}" onclick="toast('Открыто')">
+      <div class="nicon" style="background:${n.bg}">${n.icon}</div>
+      <div><div style="font-size:13px;font-weight:500;margin-bottom:2px">${n.title}</div><div style="font-size:11px;color:var(--text3)">${n.desc}</div></div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
